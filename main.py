@@ -1,0 +1,86 @@
+import streamlit as st
+
+# 웹페이지 기본 설정
+st.set_page_config(
+    page_title="MRE Simulator",
+    page_icon="🧠",
+    layout="wide"
+)
+
+# 사이드바 메뉴
+st.sidebar.title("MRE Simulator")
+
+menu = st.sidebar.radio(
+    "메뉴 선택",
+    [
+        "HOME",
+        "SIMULATION",
+        "ANALYSIS",
+        "ELASTOGRAM",
+        "ERROR TEST"
+    ]
+)
+
+# 메인 화면
+if menu == "HOME":
+    st.title("MRE Simulator")
+    st.subheader("자기공명 탄성영상 조직 물성 추정 시뮬레이터")
+
+    st.markdown("""
+    자기공명 탄성영상(MRE)은 MRI와 탄성파를 활용하여
+    인체 조직의 물리적 특성을 측정하는 영상 기술입니다.
+
+    이 시뮬레이터에서는 매질의 밀도와 전단 탄성률에 따른
+    탄성파의 전파 특성을 분석하고,
+    조직의 물성을 추정하는 물리학적 원리를 탐구합니다.
+    """)
+
+    st.divider()
+
+    st.header("핵심 물리학적 원리")
+
+    col1, col2, col3 = st.columns(3)
+
+    with col1:
+        st.subheader("전단파의 속력")
+        st.latex(r"v=\sqrt{\frac{G}{\rho}}")
+
+    with col2:
+        st.subheader("파동의 관계식")
+        st.latex(r"v=f\lambda")
+
+    with col3:
+        st.subheader("전단 탄성률 추정")
+        st.latex(r"G=\rho f^2\lambda^2")
+
+    st.divider()
+
+    st.header("탐구 목표")
+
+    st.markdown("""
+    - 매질의 물리적 특성에 따른 탄성파 전파 분석
+    - 전단 탄성률과 파동의 속력 사이의 관계 분석
+    - 가상 조직의 탄성지도 구현
+    - 측정 오차에 따른 탄성률 추정 정확도 분석
+    """)
+
+    st.info(
+        "본 프로그램은 이상적인 탄성 매질을 가정한 "
+        "교육용 시뮬레이터이며 실제 의료 진단에 사용할 수 없습니다."
+    )
+
+elif menu == "SIMULATION":
+    st.title("탄성파 전파 시뮬레이션")
+    st.info("추후 구현 예정")
+
+elif menu == "ANALYSIS":
+    st.title("물리량 관계 분석")
+    st.info("추후 구현 예정")
+
+elif menu == "ELASTOGRAM":
+    st.title("가상 조직 탄성지도")
+    st.info("추후 구현 예정")
+
+elif menu == "ERROR TEST":
+    st.title("측정 오차 분석")
+    st.info("추후 구현 예정")
