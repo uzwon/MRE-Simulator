@@ -1,5 +1,6 @@
 import streamlit as st
 from simulation import show_simulation
+from analysis import show_analysis
 
 # 웹페이지 기본 설정
 st.set_page_config(
@@ -74,8 +75,7 @@ elif menu == "SIMULATION":
     show_simulation()
 
 elif menu == "ANALYSIS":
-    st.title("물리량 관계 분석")
-    st.info("추후 구현 예정")
+    show_analysis()
 
 elif menu == "ELASTOGRAM":
     st.title("가상 조직 탄성지도")
