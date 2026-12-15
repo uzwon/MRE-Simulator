@@ -1,4 +1,5 @@
 import streamlit as st
+from simulation import show_simulation
 
 # 웹페이지 기본 설정
 st.set_page_config(
@@ -70,8 +71,7 @@ if menu == "HOME":
     )
 
 elif menu == "SIMULATION":
-    st.title("탄성파 전파 시뮬레이션")
-    st.info("추후 구현 예정")
+    show_simulation()
 
 elif menu == "ANALYSIS":
     st.title("물리량 관계 분석")
