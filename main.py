@@ -1,4 +1,5 @@
 import streamlit as st
+from pathlib import Path
 
 from simulation import show_simulation
 from analysis import show_analysis
@@ -19,8 +20,28 @@ st.set_page_config(
     layout="wide"
 )
 
-# 공통 디자인 적용
 apply_design()
+
+# 이미지 경로 설정
+IMAGE_DIR = Path(__file__).resolve().parent / "images"
+
+
+def show_image(filename, caption):
+
+    image_path = IMAGE_DIR / filename
+
+    if image_path.exists():
+
+        st.image(
+            str(image_path),
+            caption=caption,
+            use_container_width=True
+        )
+
+    else:
+
+        st.info(f"{filename} 이미지를 준비 중입니다.")
+
 
 # 사이드바
 show_sidebar_brand()
@@ -41,7 +62,7 @@ menu = st.sidebar.radio(
 # 홈 화면
 if menu == "HOME":
 
-    # 1. 프로그램 제목 배너
+    # 1. 프로그램 제목
     hero = (
         '<div class="mre-hero">'
         '<div class="mre-hero-title">'
@@ -56,12 +77,9 @@ if menu == "HOME":
         '</div>'
     )
 
-    st.markdown(
-        hero,
-        unsafe_allow_html=True
-    )
+    st.markdown(hero, unsafe_allow_html=True)
 
-    # 2. MRI와 MRE의 개념
+    # 2. MRI와 MRE의 개념 및 영상 비교
     st.header("MRI와 MRE란?")
 
     col1, col2 = st.columns(2)
@@ -72,18 +90,23 @@ if menu == "HOME":
 
             st.subheader("MRI · 자기공명영상")
 
-            st.caption(
-                "Magnetic Resonance Imaging"
+            st.caption("Magnetic Resonance Imaging")
+
+            show_image(
+                "mri.png",
+                "MRI 신호 크기 영상"
             )
 
             st.markdown("""
+            **조직의 구조 및 신호 특성**
+
             MRI는 강한 자기장과 고주파 전자기파를 이용하여
             인체 내부 수소 원자핵의 자기공명 신호를 측정하고,
             이를 영상으로 구현하는 기술입니다.
 
-            조직마다 나타나는 자기공명 신호의 차이를
-            이용하여 인체 내부의 해부학적 구조와
-            조직의 특성을 파악할 수 있습니다.
+            조직마다 나타나는 자기공명 신호의 차이를 이용하여
+            인체 내부의 해부학적 구조와 조직의 특성을
+            파악할 수 있습니다.
             """)
 
     with col2:
@@ -92,19 +115,36 @@ if menu == "HOME":
 
             st.subheader("MRE · 자기공명 탄성영상")
 
-            st.caption(
-                "Magnetic Resonance Elastography"
+            st.caption("Magnetic Resonance Elastography")
+
+            show_image(
+                "mre.png",
+                "MRE 저장 탄성률(G′) 영상"
             )
 
             st.markdown("""
+            **조직의 강성 및 점탄성 특성**
+
             MRE는 기존 MRI 기술에 탄성파의 전파 원리를
             접목한 특수 영상 기술입니다.
 
-            외부의 기계적 진동을 통해 조직 내부에
-            탄성파를 발생시키고, MRI로 조직의 미세한
-            움직임을 측정하여 강성 및 점탄성 특성을
-            추정합니다.
+            외부의 기계적 진동으로 조직 내부에 탄성파를
+            발생시키고, MRI로 조직의 미세한 움직임을
+            측정하여 강성 및 점탄성 특성을 추정합니다.
             """)
+
+    st.caption(
+        "영상 출처: Feng et al., Scientific Data (2025), "
+        "Figure 1의 뇌 영상 부분을 발췌 및 편집함. CC BY 4.0."
+    )
+
+    st.markdown(
+        "[원본 연구 논문]"
+        "(https://www.nature.com/articles/s41597-025-05968-9)"
+        " · "
+        "[CC BY 4.0 라이선스]"
+        "(https://creativecommons.org/licenses/by/4.0/)"
+    )
 
     st.divider()
 
@@ -116,16 +156,16 @@ if menu == "HOME":
     |---|---|---|
     | 명칭 | 자기공명영상 | 자기공명 탄성영상 |
     | 기본 원리 | 수소 원자핵의 자기공명 | 자기공명과 탄성파의 전파 |
-    | 주요 측정 대상 | 조직의 자기공명 신호 | 탄성파에 의한 조직의 미세한 변위 |
+    | 측정 대상 | 조직의 자기공명 신호 | 탄성파에 의한 조직의 미세한 변위 |
     | 제공 정보 | 조직의 구조 및 신호 특성 | 조직의 강성 및 점탄성 |
     | 관련 물리 개념 | 자기장, 공명 | 자기장, 공명, 탄성파 |
-    | 영상 형태 | 해부학적 영상 등 | 조직의 물성 분포 지도 |
+    | 영상 형태 | 해부학적 영상 등 | 조직 물성 분포 지도 |
     """)
 
     st.info(
-        "MRE는 MRI와 완전히 별개의 기술이 아니라, "
-        "기존 MRI에 기계적 진동과 파동 측정 기술을 "
-        "추가하여 조직의 물리적 특성을 분석하는 기술입니다."
+        "MRE는 기존 MRI에 기계적 진동과 "
+        "파동 측정 기술을 추가하여 조직의 "
+        "물리적 특성을 분석하는 기술입니다."
     )
 
     st.divider()
@@ -133,59 +173,42 @@ if menu == "HOME":
     # 4. MRE 작동 원리
     st.header("MRE의 작동 원리")
 
-    col1, col2, col3, col4 = st.columns(4)
+    steps = [
+        (
+            "01",
+            "기계적 진동 발생",
+            "외부 진동 장치를 통해 조직 내부에 탄성파를 발생시킵니다."
+        ),
+        (
+            "02",
+            "탄성파의 전파",
+            "조직의 물리적 특성에 따라 탄성파의 전파 양상이 달라집니다."
+        ),
+        (
+            "03",
+            "MRI 신호 측정",
+            "탄성파에 의한 조직의 미세한 움직임을 측정합니다."
+        ),
+        (
+            "04",
+            "탄성지도 구현",
+            "측정한 파동 정보를 역산하여 조직의 물성을 영상화합니다."
+        )
+    ]
 
-    with col1:
+    columns = st.columns(4)
 
-        with st.container(border=True):
+    for col, step in zip(columns, steps):
 
-            st.subheader("01")
+        with col:
 
-            st.markdown("**기계적 진동 발생**")
+            with st.container(border=True):
 
-            st.write(
-                "외부 진동 장치를 통해 조직 내부에 "
-                "탄성파를 발생시킵니다."
-            )
+                st.subheader(step[0])
 
-    with col2:
+                st.markdown(f"**{step[1]}**")
 
-        with st.container(border=True):
-
-            st.subheader("02")
-
-            st.markdown("**탄성파의 전파**")
-
-            st.write(
-                "조직의 물리적 특성에 따라 "
-                "탄성파의 전파 양상이 달라집니다."
-            )
-
-    with col3:
-
-        with st.container(border=True):
-
-            st.subheader("03")
-
-            st.markdown("**MRI 신호 측정**")
-
-            st.write(
-                "탄성파에 의한 조직의 미세한 "
-                "움직임을 측정합니다."
-            )
-
-    with col4:
-
-        with st.container(border=True):
-
-            st.subheader("04")
-
-            st.markdown("**탄성지도 구현**")
-
-            st.write(
-                "측정된 파동 정보를 역산하여 "
-                "조직의 물성을 영상화합니다."
-            )
+                st.write(step[2])
 
     st.divider()
 
@@ -197,8 +220,8 @@ if menu == "HOME":
         st.markdown("""
         1학기에 탐구한 MRI의 자기공명 원리를 바탕으로,
         역학과 에너지 교과에서 학습한 탄성파의 전파 원리를
-        접목하여 자기공명 탄성영상(MRE)으로
-        탐구를 확장하고자 하였습니다.
+        접목하여 자기공명 탄성영상(MRE)으로 탐구를
+        확장하고자 하였습니다.
 
         매질의 밀도와 전단 탄성률에 따른 파동의 전파 특성을
         수학적으로 모델링하고, 이를 프로그래밍으로 구현하여
@@ -224,14 +247,11 @@ if menu == "HOME":
 
             st.subheader("전단파의 속력")
 
-            st.latex(
-                r"v=\sqrt{\frac{G}{\rho}}"
-            )
+            st.latex(r"v=\sqrt{\frac{G}{\rho}}")
 
             st.write(
-                "이상적인 탄성 매질에서 전단파의 속력은 "
-                "전단 탄성률의 제곱근에 비례하고 "
-                "밀도의 제곱근에 반비례합니다."
+                "전단파의 속력은 전단 탄성률의 제곱근에 "
+                "비례하고 밀도의 제곱근에 반비례합니다."
             )
 
     with col2:
@@ -253,106 +273,71 @@ if menu == "HOME":
 
             st.subheader("전단 탄성률 추정")
 
-            st.latex(
-                r"G=\rho f^2\lambda^2"
-            )
+            st.latex(r"G=\rho f^2\lambda^2")
 
             st.write(
                 "파동의 진동수와 파장을 이용하여 "
-                "이상적인 탄성 매질의 전단 탄성률을 "
-                "추정할 수 있습니다."
+                "매질의 전단 탄성률을 추정할 수 있습니다."
             )
 
     st.caption(
-        "위 식은 균질한 선형 탄성 매질을 가정한 "
-        "교육용 물리 모형입니다."
+        "위 식은 균질한 선형 탄성 매질을 "
+        "가정한 교육용 물리 모형입니다."
     )
 
     st.divider()
 
-    # 7. 프로그램 사용법
+    # 7. 프로그램 사용 방법
     st.header("프로그램 사용 방법 및 분석 내용")
 
     modules = [
-        {
-            "name": "SIMULATION",
-            "title": "탄성파 전파 시뮬레이션",
-            "method": (
-                "전단 탄성률, 매질의 밀도, "
-                "진동수를 조절합니다."
-            ),
-            "analysis": (
-                "매질의 물리적 특성에 따른 전단파의 "
-                "전파 속력과 파장 변화를 분석합니다."
-            )
-        },
-        {
-            "name": "ANALYSIS",
-            "title": "물리량 관계 분석",
-            "method": (
-                "분석할 물리량과 "
-                "통제변인을 선택합니다."
-            ),
-            "analysis": (
-                "물리량 사이의 비례 관계를 그래프와 "
-                "수치 데이터를 통해 정량적으로 분석합니다."
-            )
-        },
-        {
-            "name": "ELASTOGRAM",
-            "title": "가상 조직 탄성지도",
-            "method": (
-                "주변 조직과 관심 영역의 전단 탄성률, "
-                "위치 및 크기를 설정합니다."
-            ),
-            "analysis": (
-                "가상 조직의 탄성률, 전단파 속력 및 "
-                "파장 분포를 시각적으로 비교합니다."
-            )
-        },
-        {
-            "name": "REAL MRE",
-            "title": "실제 뇌 MRE 데이터 분석",
-            "method": (
-                "brain_mre_processed.npz 파일을 "
-                "업로드하고 단면과 관심 영역을 선택합니다."
-            ),
-            "analysis": (
-                "실제 연구 데이터의 저장 탄성률, "
-                "손실 탄성률, 복소 전단 탄성률 및 "
-                "손실 탄젠트를 분석합니다."
-            )
-        },
-        {
-            "name": "ERROR TEST",
-            "title": "측정 오차 분석",
-            "method": (
-                "전단파 속력과 밀도의 "
-                "가상 측정 오차를 설정합니다."
-            ),
-            "analysis": (
-                "측정 오차가 탄성률 추정 결과에 "
-                "미치는 영향과 오차 전파 특성을 "
-                "정량적으로 분석합니다."
-            )
-        }
+        (
+            "SIMULATION",
+            "탄성파 전파 시뮬레이션",
+            "전단 탄성률, 밀도, 진동수를 조절합니다.",
+            "전단파의 전파 속력과 파장 변화를 분석합니다."
+        ),
+        (
+            "ANALYSIS",
+            "물리량 관계 분석",
+            "분석할 물리량과 통제변인을 선택합니다.",
+            "물리량 사이의 수학적 관계를 그래프와 수치로 분석합니다."
+        ),
+        (
+            "ELASTOGRAM",
+            "가상 조직 탄성지도",
+            "조직의 탄성률과 관심 영역의 위치 및 크기를 설정합니다.",
+            "조직별 탄성률, 속력 및 파장 분포를 비교합니다."
+        ),
+        (
+            "REAL MRE",
+            "실제 뇌 MRE 데이터 분석",
+            "전처리된 NPZ 파일을 업로드하고 관심 영역을 선택합니다.",
+            "저장 탄성률, 손실 탄성률, 복소 전단 탄성률 및 손실 탄젠트를 분석합니다."
+        ),
+        (
+            "ERROR TEST",
+            "측정 오차 분석",
+            "전단파 속력과 밀도의 가상 측정 오차를 설정합니다.",
+            "측정 오차가 탄성률 추정에 미치는 영향을 정량적으로 분석합니다."
+        )
     ]
 
-    for module in modules:
+    for name, title, method, analysis in modules:
 
         with st.container(border=True):
 
-            st.caption(module["name"])
+            st.caption(name)
 
-            st.subheader(module["title"])
+            st.subheader(title)
 
             st.markdown("**사용 방법**")
 
-            st.write(module["method"])
+            st.write(method)
 
             st.markdown("**분석 내용**")
 
-            st.write(module["analysis"])
+            st.write(analysis)
 
     st.divider()
 
@@ -364,12 +349,10 @@ if menu == "HOME":
     MRE 연구 자료를 활용합니다.
 
     연구진이 제공한 뇌 MRI 신호 크기 영상과
-    복소 전단 탄성률 데이터를 전처리하여,
-    뇌 단면별 조직 물성 분포를 시각화하고
-    정량적으로 분석할 수 있도록 구성하였습니다.
-    """)
+    복소 전단 탄성률 데이터를 전처리하여
+    뇌 단면별 조직 물성 분포를 분석할 수 있도록
+    구성하였습니다.
 
-    st.markdown("""
     - MRI 신호 크기 영상
     - 저장 탄성률(G′)
     - 손실 탄성률(G″)
@@ -380,16 +363,14 @@ if menu == "HOME":
     st.markdown("""
     **참고 자료**
 
-    - [연구 논문: MR elastography datasets including phantom, liver, and brain](https://www.nature.com/articles/s41597-025-05968-9)
-
+    - [연구 논문](https://www.nature.com/articles/s41597-025-05968-9)
     - [공개 연구 데이터](https://www.scidb.cn/en/s/eYFnie)
     """)
 
     st.info(
         "REAL MRE 페이지는 연구진이 제공한 "
-        "물성 역산 결과를 분석하며, "
-        "MRI 원시 신호로부터 탄성률을 직접 "
-        "복원하는 기능은 포함하지 않습니다."
+        "물성 역산 결과를 분석하며, MRI 원시 신호로부터 "
+        "탄성률을 직접 복원하지는 않습니다."
     )
 
     st.divider()
@@ -418,37 +399,29 @@ if menu == "HOME":
 
     st.divider()
 
-    # 10. 프로그램 안내
     st.info(
-        "본 프로그램은 물리학적 모델링과 공개 연구 데이터 "
-        "분석을 위한 교육용 시뮬레이터이며, "
-        "실제 의료 진단에는 사용할 수 없습니다."
+        "본 프로그램은 교육 및 탐구 목적이며 "
+        "실제 의료 진단에 사용할 수 없습니다."
     )
 
-# 탄성파 전파 시뮬레이션
 elif menu == "SIMULATION":
 
     show_simulation()
 
-# 물리량 관계 분석
 elif menu == "ANALYSIS":
 
     show_analysis()
 
-# 가상 조직 탄성지도
 elif menu == "ELASTOGRAM":
 
     show_elastogram()
 
-# 실제 뇌 MRE 데이터 분석
 elif menu == "REAL MRE":
 
     show_real_mre()
 
-# 측정 오차 분석
 elif menu == "ERROR TEST":
 
     show_error_analysis()
 
-# 공통 하단 안내
 show_footer()
