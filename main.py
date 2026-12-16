@@ -3,6 +3,7 @@ from simulation import show_simulation
 from analysis import show_analysis
 from elastogram import show_elastogram
 from real_mre import show_real_mre
+from error_analysis import show_error_analysis
 
 # 웹페이지 기본 설정
 st.set_page_config(
@@ -107,6 +108,4 @@ elif menu == "REAL MRE":
 
 elif menu == "ERROR TEST":
 
-    st.title("측정 오차 분석")
-
-    st.info("추후 구현 예정")
+    show_error_analysis()
